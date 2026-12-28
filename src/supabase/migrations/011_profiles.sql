@@ -1,0 +1,10 @@
+alter table profiles add column if not exists full_name text;
+alter table profiles add column if not exists town text;
+alter table profiles add column if not exists style text;
+alter table profiles add column if not exists years int check(years between 0 and 70);
+alter table bikes add column if not exists photos text[] not null default '{}';
+grant update(username,bio,avatar_url,full_name,town,style,years) on profiles to authenticated;
+grant update on bikes to authenticated;
+update storage.buckets set allowed_mime_types=array['image/jpeg','image/png','image/webp'], file_size_limit=5242880 where id='media';
+notify pgrst, 'reload schema';
+select 'I RIDE database ready' as result;

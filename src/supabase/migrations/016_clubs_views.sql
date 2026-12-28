@@ -1,0 +1,12 @@
+alter table clubs add column if not exists cover text;
+alter table topics add column if not exists media text;
+drop policy if exists edit on clubs; create policy edit on clubs for update using (owner=auth.uid()) with check (owner=auth.uid());
+grant update(about,cover) on clubs to authenticated;
+create table if not exists post_views(post_id uuid references posts on delete cascade, user_id uuid default auth.uid() references profiles on delete cascade, primary key(post_id,user_id));
+alter table post_views enable row level security;
+drop policy if exists r on post_views; create policy r on post_views for select to authenticated using (exists(select 1 from posts p where p.id=post_id));
+drop policy if exists i on post_views; create policy i on post_views for insert with check (user_id=auth.uid() and exists(select 1 from posts p where p.id=post_id));
+grant select,insert on post_views to authenticated;
+grant all on post_views to service_role;
+notify pgrst, 'reload schema';
+select 'I RIDE database ready' as result;
