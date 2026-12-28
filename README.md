@@ -1,56 +1,63 @@
-# Welcome to your Expo app 👋
+# I RIDE — Yobby Technology (private and confidential)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Stack
+Expo (React Native + web) for one codebase: Android APK, PWA, later iOS. Supabase for auth, database, storage and realtime.
 
-## Get started
+## Setup
+1. `npx create-expo-app@latest iride-app`, then delete its `app` / `src` folders and copy these files in.
+2. `npx expo install expo-router expo-location react-native-webview @supabase/supabase-js @react-native-async-storage/async-storage react-native-url-polyfill @expo/vector-icons`
+3. Create a Supabase project, run `001_core.sql`, then `002_social.sql` and `003_market.sql`, from `supabase/migrations/`.
+4. `.env`: `EXPO_PUBLIC_SUPABASE_URL=` and `EXPO_PUBLIC_SUPABASE_ANON_KEY=`
+5. `npx expo start` · APK: `npx eas-cli build -p android --profile apk` · PWA: set `"web":{"output":"static"}` in app.json, `npx expo export -p web`
+6. Add `public/icon-192.png` and `icon-512.png`. Make your first admin in the SQL editor: set `profiles.is_admin = true`.
 
-1. Install dependencies
+## Feature status (your sections A–O)
+| Feature | Database | Screen |
+|---|---|---|
+| Feed, likes | done | basic |
+| Comments, follows | done | basic |
+| Blocks, reports | done | block only |
+| Map, fuel, tap-to-navigate | done | basic (shops layer to add) |
+| Trips, invites, live sharing | done | basic (sharing while the trip screen is open) |
+| Marketplace, shop onboarding, admin approval | done | basic (no photos yet) |
+| Garage, service log, tickets | done | basic |
+| Profiles, rider search | basic fields | basic (no photos yet) |
+| Clubs, discussions, reviews, messages, notifications, SOS | next migration | to build |
+| Ride recording, camera, Media Studio, live video, payments, admin panel | — | to build |
 
-   ```bash
-   npm install
-   ```
+## Fixes to the original plan
+- **Screen-off tracking:** a PWA cannot do it reliably. Ride recording and live GPS belong in the APK.
+- **Public location:** blurred to about 1 km and expires within 2 hours, to protect riders from stalking and bike theft.
+- **Speed:** keep top speed private; no speed leaderboards.
+- **SOS:** free for everyone. Safety should not be paywalled.
+- **Video cost:** use a managed service (e.g. LiveKit or Mux) and limit minutes by plan.
+- **Offline:** cache routes and queue ride points; riders lose signal on tours.
 
-2. Start the app
+## Plans (starting prices to test with riders)
+| | Free | Gold ~KES 299/mo | Platinum ~KES 699/mo |
+|---|---|---|---|
+| Social, map, SOS | yes | yes | yes |
+| Trips you can host | 2 a month | unlimited | unlimited |
+| Ride history | 30 days | full | full + analytics |
+| Live video | watch | limited | longer |
+| Listings | 3 | 15 | unlimited + boost |
 
-   ```bash
-   npx expo start
-   ```
+Trip and listing limits are enforced; other plan benefits are not built yet. Payments: M-Pesa (Daraja) locally, Paystack or Stripe (via a supported entity) elsewhere, confirmed by server webhooks only. Google Play generally requires Play Billing for digital subscriptions.
 
-In the output, you'll find options to open the app in a
+## Order of work
+1. Profiles, comments, follows. 2. Trips and live sharing. 3. Shops, marketplace, admin. 4. Payments. 5. Clubs, chat, notifications, video. Add machine learning only once there is real usage data.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Rider guide (draft)
+Create an account → open Ride map → allow location → tap a fuel station or any point → Navigate.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Terms and privacy (draft, needs a lawyer)
+Ride lawfully and never use the phone while moving. Location is shared only when you choose. No abusive, stolen or unsafe listings. SOS does not replace emergency services. You can ask to export or delete your data. Kenya's Data Protection Act 2019 applies; check ODPC registration.
 
-## Get a fresh project
+## M-Pesa setup
+1. Run `004_plans.sql`.
+2. `npx supabase secrets set MPESA_BASE=https://sandbox.safaricom.co.ke MPESA_KEY=... MPESA_SECRET=... MPESA_SHORTCODE=... MPESA_PASSKEY=... MPESA_CALLBACK_SECRET=<long random text>`
+3. `npx supabase functions deploy mpesa-pay`, `npx supabase functions deploy mpesa-recheck` and `npx supabase functions deploy mpesa-callback --no-verify-jwt`
+4. Test in the sandbox before using live credentials.
 
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Trip and listing limits are now enforced. Still to do: receipts, and refunds.
+# I-RIDE
